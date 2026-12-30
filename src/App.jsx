@@ -621,6 +621,86 @@ function Transactions({ customers, transactions, addTransaction, showToast }) {
   )
 }
 
+function CustomerPicker({ customers, selectedId, setSelectedId, inputId }) {
+  const [query, setQuery] = useState('')
+  const [isOpen, setIsOpen] = useState(false)
+  const [activeIndex, setActiveIndex] = useState(-1)
+  const selectedCustomer = customers.find(customer => customer.id === selectedId)
+  const normalizedQuery = query.trim().toLowerCase()
+  const matchingCustomers = customers.filter(customer =>
+    `${customer.name} ${customer.phone}`.toLowerCase().includes(normalizedQuery),
+  )
+
+  const chooseCustomer = customer => {
+    setSelectedId(customer.id)
+    setQuery('')
+    setIsOpen(false)
+    setActiveIndex(0)
+  }
+
+  const handleKeyDown = event => {
+    if (event.key === 'ArrowDown') {
+      event.preventDefault()
+      setIsOpen(true)
+      setActiveIndex(index => Math.min(index + 1, matchingCustomers.length - 1))
+    } else if (event.key === 'ArrowUp') {
+      event.preventDefault()
+      setActiveIndex(index => Math.max(index - 1, 0))
+    } else if (event.key === 'Enter' && isOpen && matchingCustomers.length) {
+      event.preventDefault()
+      chooseCustomer(matchingCustomers[activeIndex] || matchingCustomers[0])
+    } else if (event.key === 'Escape' && isOpen) {
+      setIsOpen(false)
+      setQuery('')
+      event.currentTarget.blur()
+    }
+  }
+
+  return (
+    <div className="customer-picker" onBlur={event => {
+      if (!event.currentTarget.contains(event.relatedTarget)) setIsOpen(false)
+    }}>
+      <div className="search-box">
+        <Icon name="search"/>
+        <input
+          id={inputId}
+          type="search"
+          role="combobox"
+          aria-autocomplete="list"
+          aria-expanded={isOpen}
+          aria-controls={isOpen ? `${inputId}-options` : undefined}
+          aria-activedescendant={isOpen && matchingCustomers[activeIndex] ? `${inputId}-option-${matchingCustomers[activeIndex].id}` : undefined}
+          autoComplete="off"
+          placeholder="Search by name or mobile"
+          value={isOpen ? query : selectedCustomer?.name || ''}
+          onFocus={() => { setQuery(''); setIsOpen(true); setActiveIndex(-1) }}
+          onChange={event => { setQuery(event.target.value); setIsOpen(true); setActiveIndex(-1) }}
+          onKeyDown={handleKeyDown}
+        />
+      </div>
+      {isOpen && <div className="customer-picker-options" id={`${inputId}-options`} role="listbox">
+        {matchingCustomers.length
+          ? matchingCustomers.map((customer, index) => (
+            <button
+              type="button"
+              role="option"
+              id={`${inputId}-option-${customer.id}`}
+              aria-selected={selectedId === customer.id}
+              className={`customer-picker-option${index === activeIndex ? ' active' : ''}`}
+              key={customer.id}
+              onMouseDown={event => event.preventDefault()}
+              onClick={() => chooseCustomer(customer)}
+            >
+              <span><strong>{customer.name}</strong><small>{customer.phone}</small></span>
+              {selectedId === customer.id && <small className="customer-picker-selected">Selected</small>}
+            </button>
+          ))
+          : <p className="customer-picker-empty">No customers found</p>}
+      </div>}
+    </div>
+  )
+}
+
 function Advisor({ customers, transactions, policy, selectedId, setSelectedId, embedded = false }) {
   const [requested, setRequested] = useState(2000)
   const customer = customers.find(c => c.id === selectedId) || customers[0]
@@ -654,7 +734,12 @@ function Advisor({ customers, transactions, policy, selectedId, setSelectedId, e
       <section className="advisor-main">
         <div className="advisor-search">
           <label className="customer-picker-label" htmlFor={`advisor-customer-${embedded ? 'dashboard' : 'page'}`}>Select customer</label>
-          <div className="search-box"><Icon name="search"/><select id={`advisor-customer-${embedded ? 'dashboard' : 'page'}`} value={selectedId} onChange={e => setSelectedId(e.target.value)}>{customers.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select></div>
+          <CustomerPicker
+            customers={customers}
+            selectedId={selectedId}
+            setSelectedId={setSelectedId}
+            inputId={`advisor-customer-${embedded ? 'dashboard' : 'page'}`}
+          />
         </div>
         <div className="customer-summary">
           <div className="summary-person"><div className="avatar large">{customer.name.split(' ').map(n => n[0]).join('')}</div><div><span>Customer since {customer.since}</span><h2>{customer.name}</h2><p><b className="regular-dot"/>{customer.status} customer</p></div></div>

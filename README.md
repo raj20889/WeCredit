@@ -11,6 +11,8 @@ npm run dev
 
 Credit scoring and recommendations run locally in the browser in `src/creditAssessment.js`. No API key, serverless function, external AI service, or paid service is required for credit assessment. The same static Vite build works locally and after deployment.
 
+The credit assessment customer selector can be searched by customer name or mobile number.
+
 ## Deploy to Vercel
 
 1. Push the project to a Git provider and import it into Vercel.
