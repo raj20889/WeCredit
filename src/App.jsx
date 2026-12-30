@@ -1,0 +1,552 @@
+import { useState } from 'react'
+import './App.css'
+
+const customersSeed = [
+  { id: 'CUS-1001', name: 'Rahul Kumar', phone: '9876543210', address: 'Patna, Bihar', since: 'Aug 2026', visits: 45, avgPurchase: 350, monthlyPurchase: 5000, totalPurchases: 12500, repayments: 7000, outstanding: 1000, onTime: 8, late: 2, missed: 1, creditLimit: 5000, status: 'Regular', lastVisit: 'Today' },
+  { id: 'CUS-1002', name: 'Priya Singh', phone: '9123456780', address: 'Kankarbagh, Patna', since: 'Sep 2026', visits: 28, avgPurchase: 420, monthlyPurchase: 6200, totalPurchases: 9800, repayments: 9200, outstanding: 600, onTime: 12, late: 1, missed: 0, creditLimit: 6000, status: 'Regular', lastVisit: 'Yesterday' },
+  { id: 'CUS-1003', name: 'Mohammed Imran', phone: '9988776655', address: 'Boring Road, Patna', since: 'Oct 2026', visits: 12, avgPurchase: 280, monthlyPurchase: 2600, totalPurchases: 3360, repayments: 2200, outstanding: 1160, onTime: 3, late: 4, missed: 2, creditLimit: 3000, status: 'Watchlist', lastVisit: '4 days ago' },
+  { id: 'CUS-1004', name: 'Sunita Devi', phone: '9876012345', address: 'Fraser Road, Patna', since: 'Nov 2026', visits: 8, avgPurchase: 180, monthlyPurchase: 1200, totalPurchases: 1440, repayments: 900, outstanding: 540, onTime: 2, late: 1, missed: 1, creditLimit: 1500, status: 'New', lastVisit: '1 week ago' },
+  { id: 'CUS-1005', name: 'Amit Sharma', phone: '9898989898', address: 'Rajendra Nagar, Patna', since: 'Jul 2026', visits: 52, avgPurchase: 520, monthlyPurchase: 7800, totalPurchases: 15800, repayments: 15000, outstanding: 800, onTime: 14, late: 1, missed: 0, creditLimit: 7000, status: 'Regular', lastVisit: 'Today' },
+]
+
+const transactionSeed = [
+  { id: 'TX-1048', customer: 'Rahul Kumar', type: 'Credit Purchase', amount: 1500, date: '30 Dec 2026', time: '10:42 AM', status: 'Outstanding' },
+  { id: 'TX-1047', customer: 'Priya Singh', type: 'Repayment', amount: 2000, date: '30 Dec 2026', time: '10:18 AM', status: 'Collected' },
+  { id: 'TX-1046', customer: 'Amit Sharma', type: 'Cash Purchase', amount: 850, date: '30 Dec 2026', time: '9:55 AM', status: 'Paid' },
+  { id: 'TX-1045', customer: 'Mohammed Imran', type: 'Credit Purchase', amount: 600, date: '29 Dec 2026', time: '6:20 PM', status: 'Outstanding' },
+  { id: 'TX-1044', customer: 'Sunita Devi', type: 'Repayment', amount: 300, date: '29 Dec 2026', time: '5:12 PM', status: 'Collected' },
+]
+
+function downloadFile(filename, contents, type) {
+  const file = new Blob([contents], { type })
+  const url = URL.createObjectURL(file)
+  const link = document.createElement('a')
+  link.href = url
+  link.download = filename
+  link.click()
+  URL.revokeObjectURL(url)
+}
+
+const Icon = ({ name, size = 18 }) => {
+  const paths = {
+    grid: <><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></>,
+    users: <><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></>,
+    swap: <><path d="M7 7h11l-3-3M17 17H6l3 3"/><path d="M18 7l3 3-3 3M6 17l-3-3 3-3"/></>,
+    spark: <><path d="m12 3-1.5 4.5L6 9l4.5 1.5L12 15l1.5-4.5L18 9l-4.5-1.5Z"/><path d="m5 16-.7 2.3L2 19l2.3.7L5 22l.7-2.3L8 19l-2.3-.7Z"/></>,
+    report: <><path d="M3 3v18h18"/><path d="m7 16 4-4 3 3 5-7"/></>,
+    settings: <><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-1.42 1.42-.06-.06a1.7 1.7 0 0 0-1.88-.34 1.7 1.7 0 0 0-1.03 1.55V20h-2v-.49A1.7 1.7 0 0 0 12.3 18a1.7 1.7 0 0 0-1.88.34l-.06.06-1.42-1.42.06-.06A1.7 1.7 0 0 0 9.34 15a1.7 1.7 0 0 0-1.55-1.03H7v-2h.79A1.7 1.7 0 0 0 9.34 10.9a1.7 1.7 0 0 0-.34-1.88l-.06-.06L10.36 7.54l.06.06A1.7 1.7 0 0 0 12.3 7.94 1.7 1.7 0 0 0 13.41 6.4V6h2v.49a1.7 1.7 0 0 0 1.03 1.55A1.7 1.7 0 0 0 18.32 7.7l.06-.06 1.42 1.42-.06.06a1.7 1.7 0 0 0-.34 1.88A1.7 1.7 0 0 0 20.95 12H21v2h-.49A1.7 1.7 0 0 0 19.4 15Z"/></>,
+    search: <><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></>,
+    plus: <><path d="M12 5v14M5 12h14"/></>,
+    bell: <><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></>,
+    wallet: <><path d="M20 7V5a2 2 0 0 0-2-2H5a3 3 0 0 0 0 6h15v10H5a3 3 0 0 1-3-3V6"/><path d="M16 13h4"/></>,
+    arrow: <><path d="M5 12h14M13 6l6 6-6 6"/></>,
+    check: <path d="m5 12 4 4L19 6"/>,
+    clock: <><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></>,
+  }
+  return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]}</svg>
+}
+
+function App() {
+  const [active, setActive] = useState('Dashboard')
+  const [customers, setCustomers] = useState(() => {
+    try { return JSON.parse(localStorage.getItem('udhaarCustomers')) || customersSeed } catch { return customersSeed }
+  })
+  const [transactions, setTransactions] = useState(() => {
+    try { return JSON.parse(localStorage.getItem('udhaarTransactions')) || transactionSeed } catch { return transactionSeed }
+  })
+  const [search, setSearch] = useState('')
+  const [selectedId, setSelectedId] = useState(customers[0]?.id || '')
+  const [policy, setPolicy] = useState(() => {
+    try {
+      return { limit: 5000, overdue: 'Review', lowData: 'Insufficient data', ...JSON.parse(localStorage.getItem('udhaarPolicy') || '{}') }
+    } catch {
+      return { limit: 5000, overdue: 'Review', lowData: 'Insufficient data' }
+    }
+  })
+  const [customerDialog, setCustomerDialog] = useState(null)
+  const [profileId, setProfileId] = useState(null)
+  const [toast, setToast] = useState('')
+
+  const nav = [
+    ['Dashboard', 'grid'], ['Customers', 'users'], ['Transactions', 'swap'],
+    ['AI Credit Advisor', 'spark'], ['Reports', 'report'], ['Settings', 'settings'],
+  ]
+
+  const showToast = (message) => {
+    setToast(message)
+    window.setTimeout(() => setToast(''), 2600)
+  }
+
+  const addTransaction = (tx) => {
+    const customer = customers.find(item => item.id === tx.customerId)
+    if (!customer) {
+      showToast('Select a valid customer')
+      return
+    }
+    if (tx.type === 'Credit Purchase' && customer.outstanding + tx.amount > customer.creditLimit) {
+      showToast('This purchase would exceed the customer credit limit')
+      return
+    }
+    if (tx.type === 'Repayment' && tx.amount > customer.outstanding) {
+      showToast('Repayment cannot exceed the outstanding balance')
+      return
+    }
+    const next = [{ id: `TX-${1050 + transactions.length}`, date: new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }), time: 'Just now', status: tx.type === 'Repayment' ? 'Collected' : tx.payment === 'Udhaar' ? 'Outstanding' : 'Paid', ...tx }, ...transactions]
+    setTransactions(next)
+    localStorage.setItem('udhaarTransactions', JSON.stringify(next))
+    const updatedCustomers = customers.map(item => {
+      if (item.id !== tx.customerId) return item
+      if (tx.type === 'Repayment') return { ...item, outstanding: item.outstanding - tx.amount, repayments: item.repayments + tx.amount }
+      return { ...item, outstanding: item.outstanding + (tx.payment === 'Udhaar' ? tx.amount : 0), totalPurchases: item.totalPurchases + tx.amount, monthlyPurchase: item.monthlyPurchase + tx.amount, visits: item.visits + 1, lastVisit: 'Today' }
+    })
+    setCustomers(updatedCustomers)
+    localStorage.setItem('udhaarCustomers', JSON.stringify(updatedCustomers))
+    showToast('Transaction saved successfully')
+  }
+
+  const saveCustomer = (data) => {
+    const isEditing = Boolean(customerDialog?.id)
+    const next = isEditing
+      ? customers.map(customer => customer.id === customerDialog.id ? { ...customer, ...data } : customer)
+      : [{ id: `CUS-${1001 + customers.length}`, ...data, since: new Date().toLocaleDateString('en-US', { month: 'short', year: 'numeric' }), visits: 0, avgPurchase: 0, monthlyPurchase: 0, totalPurchases: 0, repayments: 0, outstanding: 0, onTime: 0, late: 0, missed: 0, creditLimit: 1000, status: 'New', lastVisit: '—' }, ...customers]
+    setCustomers(next)
+    localStorage.setItem('udhaarCustomers', JSON.stringify(next))
+    setCustomerDialog(null)
+    showToast(isEditing ? 'Customer details updated' : 'Customer added successfully')
+  }
+
+  const downloadBackup = () => {
+    downloadFile('udhaar-saathi-backup.json', JSON.stringify({ customers, transactions, policy }, null, 2), 'application/json')
+    showToast('Backup downloaded')
+  }
+
+  const resetDemoData = () => {
+    if (!window.confirm('Reset customer and transaction data to the original demo records?')) return
+    localStorage.removeItem('udhaarCustomers')
+    localStorage.removeItem('udhaarTransactions')
+    localStorage.removeItem('udhaarPolicy')
+    setCustomers(customersSeed)
+    setTransactions(transactionSeed)
+    setSelectedId(customersSeed[0].id)
+    setPolicy({ limit: 5000, overdue: 'Review', lowData: 'Insufficient data' })
+    showToast('Demo data reset')
+  }
+
+  return (
+    <div className="app-shell">
+      <aside className="sidebar">
+        <div className="brand">
+          <div className="brand-mark"><Icon name="wallet" size={21}/></div>
+          <div><strong>UdhaarSaathi</strong><span>Shop Credit Assistant</span></div>
+        </div>
+        <nav>
+          {nav.map(([label, icon]) => (
+            <button key={label} className={active === label ? 'nav-item active' : 'nav-item'} onClick={() => setActive(label)}>
+              <Icon name={icon}/><span>{label}</span>
+            </button>
+          ))}
+        </nav>
+        <div className="shop-card">
+          <div className="shop-avatar">SS</div>
+          <div><strong>Sharma Store</strong><span>Main Branch</span></div>
+          <button aria-label="Shop menu">•••</button>
+        </div>
+      </aside>
+
+      <main className="main">
+        <header className="topbar">
+          <div>
+            <p className="eyebrow">Wednesday, 30 December 2026</p>
+            <h1>{active}</h1>
+          </div>
+          <div className="top-actions">
+            <button className="icon-button" aria-label="Notifications"><Icon name="bell"/></button>
+            <button className="primary-button" onClick={() => setActive('Transactions')}><Icon name="plus" size={17}/> New transaction</button>
+          </div>
+        </header>
+
+        {active === 'Dashboard' && <Dashboard customers={customers} transactions={transactions} setActive={setActive}/>}
+        {active === 'Customers' && <Customers customers={customers} search={search} setSearch={setSearch} setCustomerDialog={setCustomerDialog} setProfileId={setProfileId}/>}
+        {active === 'Transactions' && <Transactions customers={customers} transactions={transactions} addTransaction={addTransaction} showToast={showToast}/>}
+        {active === 'AI Credit Advisor' && <Advisor customers={customers} transactions={transactions} policy={policy} selectedId={selectedId} setSelectedId={setSelectedId}/>}
+        {active === 'Reports' && <Reports customers={customers} transactions={transactions}/>}
+        {active === 'Settings' && <Settings policy={policy} setPolicy={setPolicy} showToast={showToast} downloadBackup={downloadBackup} resetDemoData={resetDemoData}/>}
+      </main>
+      {customerDialog && <CustomerDialog customer={customerDialog.id ? customers.find(customer => customer.id === customerDialog.id) : null} onClose={() => setCustomerDialog(null)} onSave={saveCustomer}/>}
+      {profileId && <CustomerProfile customer={customers.find(customer => customer.id === profileId)} transactions={transactions.filter(tx => tx.customerId === profileId || tx.customer === customers.find(customer => customer.id === profileId)?.name)} onClose={() => setProfileId(null)} onEdit={() => { setCustomerDialog({ id: profileId }); setProfileId(null) }} onAdvisor={() => { setSelectedId(profileId); setProfileId(null); setActive('AI Credit Advisor') }}/>}
+      {toast && <div className="toast"><Icon name="check"/> {toast}</div>}
+    </div>
+  )
+}
+
+function Dashboard({ customers, transactions, setActive }) {
+  const outstanding = customers.reduce((sum, c) => sum + c.outstanding, 0)
+  const sales = transactions.filter(tx => tx.type !== 'Repayment').reduce((sum, tx) => sum + tx.amount, 0)
+  const creditIssued = transactions.filter(tx => tx.type === 'Credit Purchase').reduce((sum, tx) => sum + tx.amount, 0)
+  const collected = transactions.filter(tx => tx.type === 'Repayment').reduce((sum, tx) => sum + tx.amount, 0)
+  return (
+    <div className="content">
+      <div className="stats-grid">
+        <StatCard label="Recorded sales" value={`₹${sales.toLocaleString('en-IN')}`} note="From saved transactions" tone="green" icon="report"/>
+        <StatCard label="Credit issued" value={`₹${creditIssued.toLocaleString('en-IN')}`} note="Recorded credit purchases" tone="blue" icon="wallet"/>
+        <StatCard label="Outstanding" value={`₹${outstanding.toLocaleString('en-IN')}`} note={`Across ${customers.length} customers`} tone="amber" icon="clock"/>
+        <StatCard label="Collected" value={`₹${collected.toLocaleString('en-IN')}`} note="Recorded repayments" tone="purple" icon="swap"/>
+      </div>
+
+      <div className="dashboard-grid">
+        <section className="panel cash-flow">
+          <div className="panel-header">
+            <div><h2>Cash flow</h2><p>Illustrative sample data</p></div>
+          </div>
+          <div className="legend"><span><i className="dot sales"/>Sales</span><span><i className="dot collection"/>Collections</span></div>
+          <div className="bar-chart">
+            {[58,72,64,88,76,92,84].map((h, i) => (
+              <div className="bar-column" key={i}>
+                <div className="bars"><div className="bar sales" style={{height:`${h}%`}}/><div className="bar collection" style={{height:`${Math.max(20,h-32)}%`}}/></div>
+                <span>{['Thu','Fri','Sat','Sun','Mon','Tue','Wed'][i]}</span>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section className="panel attention">
+          <div className="panel-header"><div><h2>Needs attention</h2><p>Customers requiring review</p></div><button onClick={() => setActive('Customers')}>View all</button></div>
+          {customers.slice(2,5).map((c, i) => (
+            <div className="attention-row" key={c.id}>
+              <div className="avatar">{c.name.split(' ').map(n => n[0]).join('')}</div>
+              <div className="attention-info"><strong>{c.name}</strong><span>{c.late} late · ₹{c.outstanding.toLocaleString('en-IN')} due</span></div>
+              <span className={`risk-pill ${i === 0 ? 'amber' : 'green'}`}>{i === 0 ? 'Review' : 'Monitor'}</span>
+            </div>
+          ))}
+        </section>
+
+        <section className="panel recent wide">
+          <div className="panel-header"><div><h2>Recent transactions</h2><p>Today's latest activity</p></div><button onClick={() => setActive('Transactions')}>View all <Icon name="arrow" size={15}/></button></div>
+          <div className="table">
+            <div className="table-head"><span>Customer</span><span>Type</span><span>Amount</span><span>Status</span><span>Time</span></div>
+            {transactions.slice(0,5).map(tx => (
+              <div className="table-row" key={tx.id}>
+                <span><div className="mini-avatar">{tx.customer.split(' ').map(n => n[0]).join('')}</div><strong>{tx.customer}</strong></span>
+                <span>{tx.type}</span><span className="amount">₹{tx.amount.toLocaleString('en-IN')}</span>
+                <span><b className={`status ${tx.status === 'Collected' ? 'collected' : tx.status === 'Paid' ? 'paid' : 'outstanding'}`}>{tx.status}</b></span><span className="muted">{tx.time}</span>
+              </div>
+            ))}
+          </div>
+        </section>
+      </div>
+    </div>
+  )
+}
+
+function StatCard({ label, value, note, tone, icon }) {
+  return <div className="stat-card"><div className={`stat-icon ${tone}`}><Icon name={icon}/></div><div><p>{label}</p><h3>{value}</h3><span className={tone === 'green' ? 'positive' : ''}>{note}</span></div></div>
+}
+
+function Customers({ customers, search, setSearch, setCustomerDialog, setProfileId }) {
+  const filtered = customers.filter(c => `${c.name} ${c.phone}`.toLowerCase().includes(search.toLowerCase()))
+  return (
+    <div className="content">
+      <div className="toolbar">
+        <div className="search-box"><Icon name="search"/><input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search customer by name or mobile"/></div>
+        <button className="primary-button" onClick={() => setCustomerDialog({})}><Icon name="plus" size={17}/> Add customer</button>
+      </div>
+      <div className="customer-grid">
+        {filtered.map(c => (
+          <button className="customer-card" key={c.id} onClick={() => setProfileId(c.id)}>
+            <div className="customer-card-head">
+              <div className="avatar large">{c.name.split(' ').map(n => n[0]).join('')}</div>
+              <div><h3>{c.name}</h3><p>{c.phone}</p></div>
+              <span className={`status-dot ${c.status === 'Watchlist' ? 'watch' : c.status === 'New' ? 'new' : ''}`}>{c.status}</span>
+            </div>
+            <div className="customer-metrics">
+              <div><span>Outstanding</span><strong>₹{c.outstanding.toLocaleString('en-IN')}</strong></div>
+              <div><span>Total purchases</span><strong>₹{c.totalPurchases.toLocaleString('en-IN')}</strong></div>
+              <div><span>Shop visits</span><strong>{c.visits}</strong></div>
+            </div>
+            <div className="customer-foot"><span>Credit limit <strong>₹{c.creditLimit.toLocaleString('en-IN')}</strong></span><Icon name="arrow" size={16}/></div>
+          </button>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+function CustomerDialog({ customer, onClose, onSave }) {
+  const [name, setName] = useState(customer?.name || '')
+  const [phone, setPhone] = useState(customer?.phone || '')
+  const [address, setAddress] = useState(customer?.address || '')
+  const [error, setError] = useState('')
+
+  const submit = (event) => {
+    event.preventDefault()
+    if (!name.trim() || !phone.trim()) {
+      setError('Name and mobile number are required.')
+      return
+    }
+    if (!/^[+\d\s()-]{8,18}$/.test(phone.trim())) {
+      setError('Enter a valid phone number.')
+      return
+    }
+    onSave({ name: name.trim(), phone: phone.trim(), address: address.trim() })
+  }
+
+  return (
+    <div className="dialog-backdrop" onMouseDown={event => { if (event.target === event.currentTarget) onClose() }}>
+      <section className="dialog-card" role="dialog" aria-modal="true" aria-labelledby="customer-dialog-title">
+        <div className="panel-header"><div><h2 id="customer-dialog-title">{customer ? 'Edit customer' : 'Add customer'}</h2><p>Customer contact information</p></div><button className="dialog-close" onClick={onClose} aria-label="Close">×</button></div>
+        <form className="customer-form" onSubmit={submit}>
+          <label>Full name<input autoFocus value={name} onChange={event => setName(event.target.value)} maxLength={80} required /></label>
+          <label>Mobile number<input type="tel" value={phone} onChange={event => setPhone(event.target.value)} maxLength={18} required /></label>
+          <label>Address<input value={address} onChange={event => setAddress(event.target.value)} maxLength={160} /></label>
+          {error && <p className="advisor-error" role="alert">{error}</p>}
+          <div className="dialog-actions"><button type="button" className="secondary-button" onClick={onClose}>Cancel</button><button type="submit" className="primary-button">{customer ? 'Save changes' : 'Add customer'}</button></div>
+        </form>
+      </section>
+    </div>
+  )
+}
+
+function CustomerProfile({ customer, transactions, onClose, onEdit, onAdvisor }) {
+  if (!customer) return null
+  return (
+    <div className="dialog-backdrop" onMouseDown={event => { if (event.target === event.currentTarget) onClose() }}>
+      <section className="dialog-card profile-dialog" role="dialog" aria-modal="true" aria-labelledby="profile-title">
+        <div className="panel-header"><div><h2 id="profile-title">Customer profile</h2><p>{customer.id} · Customer since {customer.since}</p></div><button className="dialog-close" onClick={onClose} aria-label="Close">×</button></div>
+        <div className="profile-content">
+          <div className="profile-person"><div className="avatar large">{customer.name.split(' ').map(part => part[0]).join('')}</div><div><h3>{customer.name}</h3><p>{customer.phone}</p><p>{customer.address || 'Address not provided'}</p></div><span className="status-dot">{customer.status}</span></div>
+          <div className="profile-metrics">
+            <div><span>Outstanding</span><strong>₹{customer.outstanding.toLocaleString('en-IN')}</strong></div>
+            <div><span>Credit limit</span><strong>₹{customer.creditLimit.toLocaleString('en-IN')}</strong></div>
+            <div><span>Total purchases</span><strong>₹{customer.totalPurchases.toLocaleString('en-IN')}</strong></div>
+            <div><span>Repayments</span><strong>₹{customer.repayments.toLocaleString('en-IN')}</strong></div>
+          </div>
+          <h3 className="profile-section-title">Recent transactions</h3>
+          {transactions.length ? <div className="profile-transactions">{transactions.slice(0, 8).map(tx => <div key={tx.id}><span>{tx.type}<small>{tx.date}</small></span><strong>₹{tx.amount.toLocaleString('en-IN')}</strong></div>)}</div> : <p className="form-hint">No transactions recorded yet.</p>}
+          <div className="dialog-actions"><button className="secondary-button" onClick={onEdit}>Edit customer</button><button className="primary-button" onClick={onAdvisor}>Open credit advisor</button></div>
+        </div>
+      </section>
+    </div>
+  )
+}
+
+function Transactions({ customers, transactions, addTransaction, showToast }) {
+  const [customerId, setCustomerId] = useState(customers[0]?.id || '')
+  const [type, setType] = useState('Purchase')
+  const [amount, setAmount] = useState('')
+  const [payment, setPayment] = useState('Udhaar')
+  const exportTransactions = () => {
+    const fields = ['id', 'customer', 'type', 'amount', 'date', 'time', 'status']
+    const quote = value => `"${String(value ?? '').replaceAll('"', '""')}"`
+    const rows = [fields, ...transactions.map(tx => fields.map(field => tx[field]))]
+    downloadFile('udhaar-saathi-transactions.csv', rows.map(row => row.map(quote).join(',')).join('\r\n'), 'text/csv;charset=utf-8')
+  }
+  const submit = (e) => {
+    e.preventDefault()
+    const customer = customers.find(item => item.id === customerId)
+    if (!customer) {
+      showToast('Add a customer before recording a transaction')
+      return
+    }
+    if (!amount || !Number.isFinite(Number(amount)) || Number(amount) <= 0) {
+      showToast('Enter an amount greater than zero')
+      return
+    }
+    if (type === 'Repayment' && Number(amount) > customer.outstanding) {
+      showToast('Repayment cannot exceed the outstanding balance')
+      return
+    }
+    if (type === 'Purchase' && payment === 'Udhaar' && customer.outstanding + Number(amount) > customer.creditLimit) {
+      showToast('This purchase would exceed the customer credit limit')
+      return
+    }
+    addTransaction({ customerId, customer: customer.name, type: type === 'Repayment' ? 'Repayment' : payment === 'Udhaar' ? 'Credit Purchase' : 'Cash Purchase', amount: Number(amount), payment })
+    setAmount('')
+  }
+  return (
+    <div className="content two-column">
+      <section className="panel transaction-list">
+        <div className="panel-header"><div><h2>Transaction history</h2><p>{transactions.length} recorded transactions</p></div><button onClick={exportTransactions}>Export CSV</button></div>
+        <div className="table transaction-table">
+          <div className="table-head"><span>Customer</span><span>Type</span><span>Amount</span><span>Status</span></div>
+          {transactions.map(tx => <div className="table-row" key={tx.id}><span><div className="mini-avatar">{tx.customer.split(' ').map(n => n[0]).join('')}</div><strong>{tx.customer}</strong></span><span>{tx.type}</span><span className="amount">₹{tx.amount.toLocaleString('en-IN')}</span><span><b className={`status ${tx.status === 'Collected' ? 'collected' : tx.status === 'Paid' ? 'paid' : 'outstanding'}`}>{tx.status}</b></span></div>)}
+        </div>
+      </section>
+      <section className="panel quick-entry">
+        <div className="panel-header"><div><h2>Quick transaction</h2><p>Record a purchase or repayment</p></div></div>
+        <form onSubmit={submit}>
+          <label>Customer<select value={customerId} onChange={e => setCustomerId(e.target.value)}>{customers.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
+          <label>Transaction type<div className="segmented"><button type="button" className={type === 'Purchase' ? 'selected' : ''} onClick={() => setType('Purchase')}>Purchase</button><button type="button" className={type === 'Repayment' ? 'selected' : ''} onClick={() => setType('Repayment')}>Repayment</button></div></label>
+          <label>Amount<div className="amount-input"><span>₹</span><input type="number" value={amount} onChange={e => setAmount(e.target.value)} placeholder="0"/></div></label>
+          {type === 'Purchase' && <label>Payment type<div className="segmented three"><button type="button" className={payment === 'Paid' ? 'selected' : ''} onClick={() => setPayment('Paid')}>Paid</button><button type="button" className={payment === 'UPI' ? 'selected' : ''} onClick={() => setPayment('UPI')}>UPI</button><button type="button" className={payment === 'Udhaar' ? 'selected' : ''} onClick={() => setPayment('Udhaar')}>Udhaar</button></div></label>}
+          {type === 'Purchase' && payment === 'Udhaar' && amount && <div className="calculation"><span>New outstanding / limit</span><strong>₹{(Number(customers.find(c => c.id === customerId)?.outstanding || 0) + Number(amount)).toLocaleString('en-IN')} / ₹{(customers.find(c => c.id === customerId)?.creditLimit || 0).toLocaleString('en-IN')}</strong></div>}
+          {type === 'Repayment' && <p className="form-hint">Outstanding: ₹{(customers.find(c => c.id === customerId)?.outstanding || 0).toLocaleString('en-IN')}</p>}
+          <button className="primary-button save-button" type="submit" disabled={!customers.length}>Save transaction</button>
+        </form>
+      </section>
+    </div>
+  )
+}
+
+function Advisor({ customers, transactions, policy, selectedId, setSelectedId }) {
+  const [requested, setRequested] = useState(2000)
+  const [assessed, setAssessed] = useState(false)
+  const [question, setQuestion] = useState('')
+  const [messages, setMessages] = useState([])
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState('')
+  const customer = customers.find(c => c.id === selectedId) || customers[0]
+  if (!customer) return <div className="content"><section className="panel empty-state"><h2>No customer data yet</h2><p>Add a customer before requesting a credit assessment.</p></section></div>
+  const score = Math.min(100, 35 + customer.onTime * 4 + customer.visits / 2 - customer.late * 4 - customer.missed * 5)
+  const limit = customer.monthlyPurchase * (score >= 80 ? 1.5 : score >= 60 ? 1 : score >= 40 ? 0.5 : 0.25)
+  const suggestedLimit = Math.min(Math.round(limit), customer.creditLimit)
+  const hasLimitedHistory = customer.visits < 3 || customer.totalPurchases === 0
+  const policyRejects = policy.overdue === 'Reject' && (customer.late > 0 || customer.missed > 0)
+  const additional = hasLimitedHistory || policyRejects
+    ? 0
+    : Math.max(0, Math.min(suggestedLimit - customer.outstanding, Number(policy.limit) || 0))
+  const risk = score >= 80 ? 'Low' : score >= 60 ? 'Moderate' : 'High'
+  const within = requested <= additional
+  const customerTransactions = transactions
+    .filter(tx => tx.customerId === customer.id || tx.customer === customer.name)
+    .slice(0, 20)
+    .map(({ type, amount, date, status }) => ({ type, amount, date, status }))
+
+  const requestAssessment = async (prompt = '') => {
+    setLoading(true)
+    setError('')
+    setAssessed(false)
+    const safePrompt = prompt.replace(new RegExp(customer.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'ig'), 'the customer').replaceAll(customer.phone, '')
+    const chatHistory = safePrompt
+      ? [...messages, { role: 'user', text: safePrompt }].slice(-8)
+      : messages.slice(-8)
+    try {
+      const response = await fetch('/api/credit-advisor', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          question: safePrompt || `Assess whether a new credit purchase of INR ${requested} is appropriate.`,
+          history: chatHistory,
+          policy: {
+            overdueHandling: policy.overdue,
+            lowDataHandling: policy.lowData,
+          },
+          customer: {
+            customerSince: customer.since,
+            visits: customer.visits,
+            averagePurchase: customer.avgPurchase,
+            monthlyPurchase: customer.monthlyPurchase,
+            totalPurchases: customer.totalPurchases,
+            repayments: customer.repayments,
+            outstanding: customer.outstanding,
+            onTimePayments: customer.onTime,
+            latePayments: customer.late,
+            missedPayments: customer.missed,
+            currentCreditLimit: customer.creditLimit,
+            requestedAmount: Number(requested),
+            suggestedAdditionalCredit: additional,
+            paymentHistory: customerTransactions,
+          },
+        }),
+      })
+      const result = await response.json()
+      if (!response.ok) throw new Error(result.error || 'Assessment service is unavailable')
+      if (!result.text) throw new Error('The assessment service returned an empty response')
+      const currentQuestion = safePrompt || `Assess whether a new credit purchase of INR ${requested} is appropriate.`
+      setMessages(previous => [...previous, { role: 'user', text: currentQuestion }, { role: 'assistant', text: result.text }].slice(-10))
+      setAssessed(true)
+      setQuestion('')
+    } catch (requestError) {
+      setError(requestError.message || 'Could not generate assessment')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const submitQuestion = (event) => {
+    event.preventDefault()
+    if (!question.trim()) return
+    requestAssessment(question.trim())
+  }
+  return (
+    <div className="content advisor-layout">
+      <section className="advisor-main">
+        <div className="advisor-search">
+          <div className="search-box"><Icon name="search"/><select value={selectedId} onChange={e => { setSelectedId(e.target.value); setAssessed(false); setMessages([]); setError('') }}>{customers.map(c => <option key={c.id} value={c.id}>{c.name} · {c.phone}</option>)}</select></div>
+        </div>
+        <div className="customer-summary">
+          <div className="summary-person"><div className="avatar large">{customer.name.split(' ').map(n => n[0]).join('')}</div><div><span>{customer.id} · Customer since {customer.since}</span><h2>{customer.name}</h2><p><b className="regular-dot"/>{customer.status} customer</p></div></div>
+          <div className="summary-stats"><div><span>Outstanding</span><strong>₹{customer.outstanding.toLocaleString('en-IN')}</strong></div><div><span>Behaviour score</span><strong>{Math.round(score)}<small>/100</small></strong></div><div><span>Available credit</span><strong>₹{additional.toLocaleString('en-IN')}</strong></div></div>
+        </div>
+        <div className="recommendation-card">
+          <div className="recommendation-head"><div className="spark-box"><Icon name="spark" size={22}/></div><div><span>Gemini Credit Assessment</span><h2>{assessed ? 'Assessment complete' : 'Ready to assess'}</h2></div><span className={`risk-badge ${risk.toLowerCase()}`}>{risk} risk</span></div>
+          <div className="recommendation-body">
+            <div className="credit-result"><p>Suggested additional credit</p><h2>₹{additional.toLocaleString('en-IN')}</h2><span>Based on purchase and repayment behaviour</span></div>
+            <div className="request-box"><label>Enter requested amount<div className="amount-input"><span>₹</span><input type="number" value={requested} onChange={e => setRequested(Number(e.target.value))}/></div></label><span className={`request-status ${within ? 'within' : 'review'}`}><Icon name={within ? 'check' : 'clock'} size={15}/>{within ? 'Within suggested limit' : 'Above suggested limit'}</span></div>
+          </div>
+          <button className="primary-button assess-button" onClick={() => requestAssessment()} disabled={loading}><Icon name="spark" size={17}/>{loading ? 'Assessing…' : 'Generate AI assessment'}</button>
+          <div className="advisor-chat">
+            <p className="privacy-note">The selected customer’s name, phone and address are excluded. Financial summary and transaction history are sent to Gemini for this assessment. Use as decision support only.</p>
+            <form onSubmit={submitQuestion}>
+              <input value={question} onChange={event => setQuestion(event.target.value)} placeholder="Ask about this customer’s credit..." aria-label="Ask the credit advisor"/>
+              <button className="primary-button" type="submit" disabled={loading || !question.trim()}>{loading ? 'Thinking…' : 'Ask'}</button>
+            </form>
+            {error && <p className="advisor-error" role="alert">{error}. Check the server configuration and try again.</p>}
+            {messages.length > 0 && <div className="advisor-chat-history" aria-live="polite">{messages.map((message, index) => <div className={`advisor-answer ${message.role === 'user' ? 'user-message' : ''}`} key={`${index}-${message.role}`}><strong>{message.role === 'user' ? 'You' : 'Advisor response'}</strong><p>{message.text}</p>{message.role === 'assistant' && <small>AI recommendation only; review the customer record and apply your shop policy before deciding.</small>}</div>)}</div>}
+          </div>
+        </div>
+      </section>
+      <aside className="insights">
+        <div className="insight-card"><h3>Credit position</h3><div className="credit-bar"><span style={{width:`${Math.min(100,customer.outstanding/customer.creditLimit*100)}%`}}/></div><div className="credit-values"><span>₹{customer.outstanding.toLocaleString('en-IN')} <small>outstanding</small></span><span>₹{customer.creditLimit.toLocaleString('en-IN')} <small>limit</small></span></div></div>
+        <div className="insight-card">
+          <h3>AI analysis</h3>
+          <div className="indicator positive"><Icon name="check"/><div><strong>Positive indicators</strong><p>Regular purchases and mostly on-time repayments.</p></div></div>
+          <div className="indicator warning"><Icon name="clock"/><div><strong>Risk indicators</strong><p>{customer.late} late payments and {customer.missed} missed commitment.</p></div></div>
+        </div>
+        <div className="insight-card snapshot"><h3>Calculated snapshot</h3><div><span>Average monthly purchase</span><strong>₹{customer.monthlyPurchase.toLocaleString('en-IN')}</strong></div><div><span>Recommended total limit</span><strong>₹{suggestedLimit.toLocaleString('en-IN')}</strong></div><div><span>Existing outstanding</span><strong>₹{customer.outstanding.toLocaleString('en-IN')}</strong></div></div>
+      </aside>
+    </div>
+  )
+}
+
+function Reports({ customers, transactions }) {
+  const sales = transactions.filter(tx => tx.type !== 'Repayment').reduce((sum, tx) => sum + tx.amount, 0)
+  const creditIssued = transactions.filter(tx => tx.type === 'Credit Purchase').reduce((sum, tx) => sum + tx.amount, 0)
+  const collected = transactions.filter(tx => tx.type === 'Repayment').reduce((sum, tx) => sum + tx.amount, 0)
+  const outstanding = customers.reduce((sum, customer) => sum + customer.outstanding, 0)
+  const overdue = customers.filter(customer => customer.late > 0 || customer.missed > 0).reduce((sum, customer) => sum + customer.outstanding, 0)
+  const collectionRate = collected + outstanding ? Math.round(collected / (collected + outstanding) * 100) : 0
+  return (
+    <div className="content">
+      <div className="stats-grid">
+        <StatCard label="Gross sales" value={`₹${sales.toLocaleString('en-IN')}`} note="All recorded purchases" tone="green" icon="report"/>
+        <StatCard label="Udhaar issued" value={`₹${creditIssued.toLocaleString('en-IN')}`} note="Credit purchases recorded" tone="blue" icon="wallet"/>
+        <StatCard label="Collections" value={`₹${collected.toLocaleString('en-IN')}`} note="Recorded repayments" tone="purple" icon="swap"/>
+        <StatCard label="At-risk outstanding" value={`₹${overdue.toLocaleString('en-IN')}`} note="Customers with late/missed history" tone="amber" icon="clock"/>
+      </div>
+      <div className="dashboard-grid">
+        <section className="panel cash-flow wide"><div className="panel-header"><div><h2>Monthly performance</h2><p>Illustrative sample chart for the MVP</p></div></div><div className="line-chart"><svg viewBox="0 0 700 220" preserveAspectRatio="none"><defs><linearGradient id="fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#0f9f78" stopOpacity=".18"/><stop offset="1" stopColor="#0f9f78" stopOpacity="0"/></linearGradient></defs><path d="M20 170 C70 150,100 155,145 125 S220 110,260 135 S335 80,380 95 S450 70,500 82 S570 45,680 55 L680 210 L20 210 Z" fill="url(#fill)"/><path d="M20 170 C70 150,100 155,145 125 S220 110,260 135 S335 80,380 95 S450 70,500 82 S570 45,680 55" fill="none" stroke="#0f9f78" strokeWidth="4"/>{[20,145,260,380,500,680].map((x,i)=><circle key={x} cx={x} cy={[170,125,135,95,82,55][i]} r="5" fill="#fff" stroke="#0f9f78" strokeWidth="3"/>)}</svg><div className="chart-labels"><span>Jul</span><span>Aug</span><span>Sep</span><span>Oct</span><span>Nov</span><span>Dec</span></div></div></section>
+        <section className="panel attention"><div className="panel-header"><div><h2>Collection health</h2><p>Based on recorded repayments and current outstanding</p></div></div><div className="donut"><div className="donut-ring" style={{ background: `conic-gradient(var(--green) 0 ${collectionRate}%, #efc86f ${collectionRate}% 100%)` }}><span><strong>{collectionRate}%</strong><small>Collected</small></span></div><div className="donut-legend"><p><i className="dot sales"/>Collected <strong>₹{collected.toLocaleString('en-IN')}</strong></p><p><i className="dot amber-dot"/>Outstanding <strong>₹{outstanding.toLocaleString('en-IN')}</strong></p></div></div></section>
+      </div>
+    </div>
+  )
+}
+
+function Settings({ policy, setPolicy, showToast, downloadBackup, resetDemoData }) {
+  const savePolicy = () => {
+    localStorage.setItem('udhaarPolicy', JSON.stringify(policy))
+    showToast('Policy saved successfully')
+  }
+  return (
+    <div className="content settings-layout">
+      <section className="panel settings-card"><div className="panel-header"><div><h2>Shop policy</h2><p>Configure default credit rules</p></div></div>
+        <div className="setting-row"><div><strong>Maximum credit policy</strong><p>Maximum additional credit in the MVP calculation</p></div><div className="amount-input small"><span>₹</span><input type="number" min="0" value={policy.limit} onChange={e => setPolicy({...policy, limit:Math.max(0, Number(e.target.value))})}/></div></div>
+        <div className="setting-row"><div><strong>Late-payment handling</strong><p>How recommendations handle past late or missed payments</p></div><select value={policy.overdue} onChange={e => setPolicy({...policy, overdue:e.target.value})}><option>Review</option><option>Reject</option><option>Allow manually</option></select></div>
+        <div className="setting-row"><div><strong>Insufficient history</strong><p>Default result for customers with limited data</p></div><select value={policy.lowData} onChange={e => setPolicy({...policy, lowData:e.target.value})}><option>Insufficient data</option><option>Manual review</option></select></div>
+        <button className="primary-button" onClick={savePolicy}>Save policy</button>
+      </section>
+      <section className="panel settings-card"><div className="panel-header"><div><h2>Data & backup</h2><p>Local storage settings</p></div></div><div className="backup-row"><div className="stat-icon green"><Icon name="check"/></div><div><strong>Local data is active</strong><p>Stored in this browser; it is not encrypted.</p></div></div><button className="secondary-button" onClick={downloadBackup}>Download backup</button><button className="secondary-button danger" onClick={resetDemoData}>Reset demo data</button></section>
+    </div>
+  )
+}
+
+export default App
