@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import './App.css'
 
 const customersSeed = [
@@ -19,6 +19,13 @@ const transactionSeed = [
   { id: 'TX-1046', customer: 'Amit Sharma', type: 'Cash Purchase', amount: 850, date: '30 Dec 2026', time: '9:55 AM', status: 'Paid' },
   { id: 'TX-1045', customer: 'Mohammed Imran', type: 'Credit Purchase', amount: 600, date: '29 Dec 2026', time: '6:20 PM', status: 'Outstanding' },
   { id: 'TX-1044', customer: 'Sunita Devi', type: 'Repayment', amount: 300, date: '29 Dec 2026', time: '5:12 PM', status: 'Collected' },
+]
+
+const assessmentSteps = [
+  'Checking payment history',
+  'Reviewing current outstanding balance',
+  'Comparing the request with your shop rules',
+  'Preparing a clear recommendation',
 ]
 
 function loadSeededData(storageKey, seed) {
@@ -77,6 +84,14 @@ function App() {
   const [customerDialog, setCustomerDialog] = useState(null)
   const [profileId, setProfileId] = useState(null)
   const [toast, setToast] = useState('')
+  const [showWelcome, setShowWelcome] = useState(() => !sessionStorage.getItem('udhaarsaathiWelcomeSeen'))
+
+  useEffect(() => {
+    if (!showWelcome) return undefined
+    sessionStorage.setItem('udhaarsaathiWelcomeSeen', 'true')
+    const timer = window.setTimeout(() => setShowWelcome(false), 2200)
+    return () => window.clearTimeout(timer)
+  }, [showWelcome])
 
   const nav = [
     ['Dashboard', 'grid'], ['Customers', 'users'], ['Transactions', 'swap'],
@@ -148,7 +163,7 @@ function App() {
       <aside className="sidebar">
         <div className="brand">
           <div className="brand-mark"><Icon name="wallet" size={21}/></div>
-          <div><strong>UdhaarSaathi</strong><span>Shop Credit Assistant</span></div>
+          <div><strong>UdhaarSaathi</strong><span>Smarter shop credit</span></div>
         </div>
         <nav>
           {nav.map(([label, icon]) => (
@@ -176,7 +191,7 @@ function App() {
           </div>
         </header>
 
-        {active === 'Dashboard' && <Dashboard customers={customers} transactions={transactions} setActive={setActive}/>}
+        {active === 'Dashboard' && <Dashboard customers={customers} transactions={transactions} policy={policy} selectedId={selectedId} setSelectedId={setSelectedId} setActive={setActive}/>}
         {active === 'Customers' && <Customers customers={customers} search={search} setSearch={setSearch} setCustomerDialog={setCustomerDialog} setProfileId={setProfileId}/>}
         {active === 'Transactions' && <Transactions customers={customers} transactions={transactions} addTransaction={addTransaction} showToast={showToast}/>}
         {active === 'AI Credit Advisor' && <Advisor customers={customers} transactions={transactions} policy={policy} selectedId={selectedId} setSelectedId={setSelectedId}/>}
@@ -186,65 +201,40 @@ function App() {
       {customerDialog && <CustomerDialog customer={customerDialog.id ? customers.find(customer => customer.id === customerDialog.id) : null} onClose={() => setCustomerDialog(null)} onSave={saveCustomer}/>}
       {profileId && <CustomerProfile customer={customers.find(customer => customer.id === profileId)} transactions={transactions.filter(tx => tx.customerId === profileId || tx.customer === customers.find(customer => customer.id === profileId)?.name)} onClose={() => setProfileId(null)} onEdit={() => { setCustomerDialog({ id: profileId }); setProfileId(null) }} onAdvisor={() => { setSelectedId(profileId); setProfileId(null); setActive('AI Credit Advisor') }}/>}
       {toast && <div className="toast"><Icon name="check"/> {toast}</div>}
+      {showWelcome && <WelcomeScreen/>}
     </div>
   )
 }
 
-function Dashboard({ customers, transactions, setActive }) {
+function WelcomeScreen() {
+  return (
+    <div className="welcome-screen" role="status" aria-live="polite">
+      <div className="welcome-mark"><Icon name="wallet" size={30}/></div>
+      <p className="welcome-kicker">SHOP CREDIT, MADE CLEAR</p>
+      <h2>UdhaarSaathi</h2>
+      <p className="welcome-copy">Make confident credit decisions with every customer’s story in view.</p>
+      <div className="welcome-loader"><span/><span/><span/></div>
+    </div>
+  )
+}
+
+function Dashboard({ customers, transactions, policy, selectedId, setSelectedId, setActive }) {
   const outstanding = customers.reduce((sum, c) => sum + c.outstanding, 0)
-  const sales = transactions.filter(tx => tx.type !== 'Repayment').reduce((sum, tx) => sum + tx.amount, 0)
-  const creditIssued = transactions.filter(tx => tx.type === 'Credit Purchase').reduce((sum, tx) => sum + tx.amount, 0)
-  const collected = transactions.filter(tx => tx.type === 'Repayment').reduce((sum, tx) => sum + tx.amount, 0)
   return (
     <div className="content">
-      <div className="stats-grid">
-        <StatCard label="Recorded sales" value={`₹${sales.toLocaleString('en-IN')}`} note="From saved transactions" tone="green" icon="report"/>
-        <StatCard label="Credit issued" value={`₹${creditIssued.toLocaleString('en-IN')}`} note="Recorded credit purchases" tone="blue" icon="wallet"/>
-        <StatCard label="Outstanding" value={`₹${outstanding.toLocaleString('en-IN')}`} note={`Across ${customers.length} customers`} tone="amber" icon="clock"/>
-        <StatCard label="Collected" value={`₹${collected.toLocaleString('en-IN')}`} note="Recorded repayments" tone="purple" icon="swap"/>
+      <div className="dashboard-intro">
+        <div>
+          <p className="dashboard-kicker">YOUR SHOP CREDIT WORKSPACE</p>
+          <h2>Make a clearer udhaar decision.</h2>
+          <p>Choose a customer and amount. We’ll explain the recommendation in simple terms.</p>
+        </div>
+        <button className="secondary-action" onClick={() => setActive('Customers')}><Icon name="users" size={16}/> Browse customers</button>
       </div>
-
-      <div className="dashboard-grid">
-        <section className="panel cash-flow">
-          <div className="panel-header">
-            <div><h2>Cash flow</h2><p>Illustrative sample data</p></div>
-          </div>
-          <div className="legend"><span><i className="dot sales"/>Sales</span><span><i className="dot collection"/>Collections</span></div>
-          <div className="bar-chart">
-            {[58,72,64,88,76,92,84].map((h, i) => (
-              <div className="bar-column" key={i}>
-                <div className="bars"><div className="bar sales" style={{height:`${h}%`}}/><div className="bar collection" style={{height:`${Math.max(20,h-32)}%`}}/></div>
-                <span>{['Thu','Fri','Sat','Sun','Mon','Tue','Wed'][i]}</span>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        <section className="panel attention">
-          <div className="panel-header"><div><h2>Needs attention</h2><p>Customers requiring review</p></div><button onClick={() => setActive('Customers')}>View all</button></div>
-          {customers.slice(2,5).map((c, i) => (
-            <div className="attention-row" key={c.id}>
-              <div className="avatar">{c.name.split(' ').map(n => n[0]).join('')}</div>
-              <div className="attention-info"><strong>{c.name}</strong><span>{c.late} late · ₹{c.outstanding.toLocaleString('en-IN')} due</span></div>
-              <span className={`risk-pill ${i === 0 ? 'amber' : 'green'}`}>{i === 0 ? 'Review' : 'Monitor'}</span>
-            </div>
-          ))}
-        </section>
-
-        <section className="panel recent wide">
-          <div className="panel-header"><div><h2>Recent transactions</h2><p>Today's latest activity</p></div><button onClick={() => setActive('Transactions')}>View all <Icon name="arrow" size={15}/></button></div>
-          <div className="table">
-            <div className="table-head"><span>Customer</span><span>Type</span><span>Amount</span><span>Status</span><span>Time</span></div>
-            {transactions.slice(0,5).map(tx => (
-              <div className="table-row" key={tx.id}>
-                <span><div className="mini-avatar">{tx.customer.split(' ').map(n => n[0]).join('')}</div><strong>{tx.customer}</strong></span>
-                <span>{tx.type}</span><span className="amount">₹{tx.amount.toLocaleString('en-IN')}</span>
-                <span><b className={`status ${tx.status === 'Collected' ? 'collected' : tx.status === 'Paid' ? 'paid' : 'outstanding'}`}>{tx.status}</b></span><span className="muted">{tx.time}</span>
-              </div>
-            ))}
-          </div>
-        </section>
+      <div className="dashboard-stats">
+        <div className="dashboard-stat"><span>Customers</span><strong>{customers.length}</strong></div>
+        <div className="dashboard-stat"><span>Total outstanding</span><strong>₹{outstanding.toLocaleString('en-IN')}</strong></div>
       </div>
+      <Advisor customers={customers} transactions={transactions} policy={policy} selectedId={selectedId} setSelectedId={setSelectedId} embedded/>
     </div>
   )
 }
@@ -398,13 +388,19 @@ function Transactions({ customers, transactions, addTransaction, showToast }) {
   )
 }
 
-function Advisor({ customers, transactions, policy, selectedId, setSelectedId }) {
+function Advisor({ customers, transactions, policy, selectedId, setSelectedId, embedded = false }) {
   const [requested, setRequested] = useState(2000)
   const [assessed, setAssessed] = useState(false)
   const [question, setQuestion] = useState('')
   const [messages, setMessages] = useState([])
   const [loading, setLoading] = useState(false)
+  const [loadingStep, setLoadingStep] = useState(0)
   const [error, setError] = useState('')
+  useEffect(() => {
+    if (!loading) return undefined
+    const timer = window.setInterval(() => setLoadingStep(step => Math.min(step + 1, assessmentSteps.length - 1)), 1400)
+    return () => window.clearInterval(timer)
+  }, [loading])
   const customer = customers.find(c => c.id === selectedId) || customers[0]
   if (!customer) return <div className="content"><section className="panel empty-state"><h2>No customer data yet</h2><p>Add a customer before requesting a credit assessment.</p></section></div>
   const score = Math.min(100, 35 + customer.onTime * 4 + customer.visits / 2 - customer.late * 4 - customer.missed * 5)
@@ -417,14 +413,33 @@ function Advisor({ customers, transactions, policy, selectedId, setSelectedId })
   const additional = hasLimitedHistory || policyRejects || policyReview
     ? 0
     : Math.max(0, Math.min(suggestedLimit - customer.outstanding, Number(policy.limit) || 0))
-  const risk = policyReview ? 'Review' : score >= 80 ? 'Low' : score >= 60 ? 'Moderate' : 'High'
-  const within = requested <= additional
+  const within = requested > 0 && requested <= additional
+  const decision = policyRejects ? 'not-eligible' : hasLimitedHistory || policyReview ? 'review' : !within ? 'not-eligible' : 'eligible'
+  const decisionTitle = decision === 'eligible'
+    ? `Good news! Eligible for ₹${requested.toLocaleString('en-IN')}`
+    : decision === 'review'
+      ? 'Manual review needed'
+      : `Not eligible for ₹${requested.toLocaleString('en-IN')} right now`
+  const decisionReason = policyRejects
+    ? 'Your shop policy does not allow more credit when payments are late or missed.'
+    : hasLimitedHistory
+      ? 'There is not enough purchase history to make a reliable recommendation yet.'
+      : policyReview
+        ? 'Your shop policy asks you to review late or missed payments before offering more credit.'
+        : within
+          ? `This request is within the suggested additional credit of ₹${additional.toLocaleString('en-IN')}.`
+          : `The suggested maximum is ₹${additional.toLocaleString('en-IN')}. Consider a smaller amount or review the customer record.`
   const customerTransactions = transactions
     .filter(tx => tx.customerId === customer.id || tx.customer === customer.name)
     .slice(0, 20)
     .map(({ type, amount, date, status }) => ({ type, amount, date, status }))
 
   const requestAssessment = async (prompt = '') => {
+    if (!prompt && requested <= 0) {
+      setError('Enter an amount greater than zero to assess.')
+      return
+    }
+    setLoadingStep(0)
     setLoading(true)
     setError('')
     setAssessed(false)
@@ -481,42 +496,49 @@ function Advisor({ customers, transactions, policy, selectedId, setSelectedId })
     requestAssessment(question.trim())
   }
   return (
-    <div className="content advisor-layout">
+    <div className={`content advisor-layout${embedded ? ' advisor-embedded' : ''}`}>
       <section className="advisor-main">
         <div className="advisor-search">
-          <div className="search-box"><Icon name="search"/><select value={selectedId} onChange={e => { setSelectedId(e.target.value); setAssessed(false); setMessages([]); setError('') }}>{customers.map(c => <option key={c.id} value={c.id}>{c.name} · {c.phone}</option>)}</select></div>
+          <label className="customer-picker-label" htmlFor={`advisor-customer-${embedded ? 'dashboard' : 'page'}`}>Select customer</label>
+          <div className="search-box"><Icon name="search"/><select id={`advisor-customer-${embedded ? 'dashboard' : 'page'}`} value={selectedId} onChange={e => { setSelectedId(e.target.value); setAssessed(false); setMessages([]); setError('') }}>{customers.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select></div>
         </div>
         <div className="customer-summary">
-          <div className="summary-person"><div className="avatar large">{customer.name.split(' ').map(n => n[0]).join('')}</div><div><span>{customer.id} · Customer since {customer.since}</span><h2>{customer.name}</h2><p><b className="regular-dot"/>{customer.status} customer</p></div></div>
-          <div className="summary-stats"><div><span>Outstanding</span><strong>₹{customer.outstanding.toLocaleString('en-IN')}</strong></div><div><span>Behaviour score</span><strong>{Math.round(score)}<small>/100</small></strong></div><div><span>Available credit</span><strong>₹{additional.toLocaleString('en-IN')}</strong></div></div>
+          <div className="summary-person"><div className="avatar large">{customer.name.split(' ').map(n => n[0]).join('')}</div><div><span>Customer since {customer.since}</span><h2>{customer.name}</h2><p><b className="regular-dot"/>{customer.status} customer</p></div></div>
+          <div className="summary-stats"><div><span>Outstanding</span><strong>₹{customer.outstanding.toLocaleString('en-IN')}</strong></div><div><span>Paid on time</span><strong>{customer.onTime}</strong></div><div><span>Late / missed</span><strong>{customer.late} / {customer.missed}</strong></div></div>
         </div>
         <div className="recommendation-card">
-          <div className="recommendation-head"><div className="spark-box"><Icon name="spark" size={22}/></div><div><span>Gemini Credit Assessment</span><h2>{assessed ? 'Assessment complete' : 'Ready to assess'}</h2></div><span className={`risk-badge ${risk.toLowerCase()}`}>{risk} risk</span></div>
+          <div className="recommendation-head"><div className="spark-box"><Icon name="spark" size={22}/></div><div><span>AI CREDIT CHECK</span><h2>{assessed ? 'Your assessment' : 'Check credit eligibility'}</h2></div><span className="risk-badge low">AI + shop rules</span></div>
           <div className="recommendation-body">
-            <div className="credit-result"><p>Suggested additional credit</p><h2>₹{additional.toLocaleString('en-IN')}</h2><span>{hasLimitedHistory ? 'Limited history: manual review required' : policyRejects ? 'Shop policy rejects credit with late/missed payments' : policyReview ? 'Shop policy requires manual review for late/missed payments' : 'Based on purchase and repayment behaviour'}</span></div>
-            <div className="request-box"><label>Enter requested amount<div className="amount-input"><span>₹</span><input type="number" value={requested} onChange={e => setRequested(Number(e.target.value))}/></div></label><span className={`request-status ${within ? 'within' : 'review'}`}><Icon name={within ? 'check' : 'clock'} size={15}/>{within ? 'Within suggested limit' : 'Above suggested limit'}</span></div>
+            <div className="credit-result"><p>Suggested maximum additional credit</p><h2>₹{additional.toLocaleString('en-IN')}</h2><span>{hasLimitedHistory ? 'More purchase history is needed' : policyRejects || policyReview ? 'Payment history needs a closer look under your shop rules' : 'Estimated from purchase and repayment history'}</span></div>
+            <div className="request-box"><label>How much credit are you considering?<div className="amount-input"><span>₹</span><input type="number" min="1" step="100" value={requested} onChange={e => { setRequested(Number(e.target.value)); setAssessed(false); setMessages([]); setError('') }}/></div></label><span className={`request-status ${within ? 'within' : 'review'}`}><Icon name={within ? 'check' : 'clock'} size={15}/>{within ? 'Within shop-rule estimate' : 'Above shop-rule estimate'}</span></div>
           </div>
-          <button className="primary-button assess-button" onClick={() => requestAssessment()} disabled={loading}><Icon name="spark" size={17}/>{loading ? 'Assessing…' : 'Generate AI assessment'}</button>
+          <button className="primary-button assess-button" onClick={() => requestAssessment()} disabled={loading}><Icon name="spark" size={17}/>{loading ? 'Assessing…' : 'Check eligibility'}</button>
           <div className="advisor-chat">
             <p className="privacy-note">The selected customer’s name, phone and address are excluded. Financial summary and transaction history are sent to Gemini for this assessment. Use as decision support only.</p>
+            {loading && <div className="assessment-progress" role="status" aria-live="polite"><strong>Reviewing the customer’s record</strong><ol>{assessmentSteps.map((step, index) => <li className={index < loadingStep ? 'complete' : index === loadingStep ? 'current' : ''} key={step}><span>{index < loadingStep ? <Icon name="check" size={13}/> : index === loadingStep ? <i className="progress-spinner"/> : index + 1}</span>{step}</li>)}</ol></div>}
+            {assessed && <section className={`assessment-outcome ${decision}`} aria-live="polite"><div className="outcome-icon">{decision === 'eligible' ? <Icon name="check" size={23}/> : <Icon name="clock" size={23}/>}</div><div><span>{decision === 'review' ? 'PLEASE REVIEW' : 'CREDIT CHECK COMPLETE'}</span><h3>{decisionTitle}</h3><p>{decisionReason}</p><small>AI support is not a guarantee. You make the final decision.</small></div></section>}
             <form onSubmit={submitQuestion}>
               <input value={question} onChange={event => setQuestion(event.target.value)} placeholder="Ask about this customer’s credit..." aria-label="Ask the credit advisor"/>
               <button className="primary-button" type="submit" disabled={loading || !question.trim()}>{loading && question.trim() ? 'Thinking…' : 'Ask'}</button>
             </form>
             {error && <p className="advisor-error" role="alert">{error}</p>}
-            {messages.length > 0 && <div className="advisor-chat-history" aria-live="polite">{messages.map((message, index) => <div className={`advisor-answer ${message.role === 'user' ? 'user-message' : ''}`} key={`${index}-${message.role}`}><strong>{message.role === 'user' ? 'You' : 'Advisor response'}</strong><p>{message.text}</p>{message.role === 'assistant' && <small>AI recommendation only; review the customer record and apply your shop policy before deciding.</small>}</div>)}</div>}
+            {messages.length > 0 && <div className="advisor-chat-history" aria-live="polite">{messages.map((message, index) => <div className={`advisor-answer ${message.role === 'user' ? 'user-message' : ''}`} key={`${index}-${message.role}`}><strong>{message.role === 'user' ? 'You' : 'Advisor response'}</strong>{message.role === 'assistant' ? <FormattedAnswer text={message.text}/> : <p>{message.text}</p>}{message.role === 'assistant' && <small>AI recommendation only; review the customer record and apply your shop policy before deciding.</small>}</div>)}</div>}
           </div>
         </div>
       </section>
-      <aside className="insights">
-        <div className="insight-card"><h3>Credit position</h3><div className="credit-bar"><span style={{width:`${Math.min(100,customer.outstanding/customer.creditLimit*100)}%`}}/></div><div className="credit-values"><span>₹{customer.outstanding.toLocaleString('en-IN')} <small>outstanding</small></span><span>₹{customer.creditLimit.toLocaleString('en-IN')} <small>limit</small></span></div></div>
-        <div className="insight-card">
-          <h3>AI analysis</h3>
-          <div className="indicator positive"><Icon name="check"/><div><strong>Positive indicators</strong><p>Regular purchases and mostly on-time repayments.</p></div></div>
-          <div className="indicator warning"><Icon name="clock"/><div><strong>Risk indicators</strong><p>{customer.late} late payments and {customer.missed} missed commitment.</p></div></div>
-        </div>
-        <div className="insight-card snapshot"><h3>Calculated snapshot</h3><div><span>Average monthly purchase</span><strong>₹{customer.monthlyPurchase.toLocaleString('en-IN')}</strong></div><div><span>Recommended total limit</span><strong>₹{suggestedLimit.toLocaleString('en-IN')}</strong></div><div><span>Existing outstanding</span><strong>₹{customer.outstanding.toLocaleString('en-IN')}</strong></div></div>
-      </aside>
+    </div>
+  )
+}
+
+function FormattedAnswer({ text }) {
+  const lines = text.split(/\n+/).map(line => line.trim()).filter(Boolean)
+  return (
+    <div className="formatted-answer">
+      {lines.map((line, index) => {
+        const cleanLine = line.replace(/^#{1,3}\s*/, '').replace(/\*\*/g, '').replace(/`/g, '')
+        if (/^[-*•]\s/.test(cleanLine)) return <p className="answer-bullet" key={index}>{cleanLine.replace(/^[-*•]\s*/, '')}</p>
+        return <p key={index}>{cleanLine}</p>
+      })}
     </div>
   )
 }
