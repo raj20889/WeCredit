@@ -7,15 +7,30 @@ const customersSeed = [
   { id: 'CUS-1003', name: 'Mohammed Imran', phone: '9988776655', address: 'Boring Road, Patna', since: 'Oct 2026', visits: 12, avgPurchase: 280, monthlyPurchase: 2600, totalPurchases: 3360, repayments: 2200, outstanding: 1160, onTime: 3, late: 4, missed: 2, creditLimit: 3000, status: 'Watchlist', lastVisit: '4 days ago' },
   { id: 'CUS-1004', name: 'Sunita Devi', phone: '9876012345', address: 'Fraser Road, Patna', since: 'Nov 2026', visits: 8, avgPurchase: 180, monthlyPurchase: 1200, totalPurchases: 1440, repayments: 900, outstanding: 540, onTime: 2, late: 1, missed: 1, creditLimit: 1500, status: 'New', lastVisit: '1 week ago' },
   { id: 'CUS-1005', name: 'Amit Sharma', phone: '9898989898', address: 'Rajendra Nagar, Patna', since: 'Jul 2026', visits: 52, avgPurchase: 520, monthlyPurchase: 7800, totalPurchases: 15800, repayments: 15000, outstanding: 800, onTime: 14, late: 1, missed: 0, creditLimit: 7000, status: 'Regular', lastVisit: 'Today' },
+  { id: 'CUS-1006', name: 'Ananya Gupta', phone: '9123400006', address: 'Patna, Bihar', since: 'Mar 2026', visits: 42, avgPurchase: 520, monthlyPurchase: 6200, totalPurchases: 37200, repayments: 35500, outstanding: 1700, onTime: 24, late: 0, missed: 0, creditLimit: 10000, status: 'Regular', lastVisit: 'Today' },
 ]
 
 const transactionSeed = [
+  { id: 'TX-1051', customer: 'Ananya Gupta', type: 'Credit Purchase', amount: 1200, date: '30 Dec 2026', time: '11:15 AM', status: 'Outstanding' },
+  { id: 'TX-1050', customer: 'Ananya Gupta', type: 'Repayment', amount: 1500, date: '29 Dec 2026', time: '4:30 PM', status: 'Collected' },
+  { id: 'TX-1049', customer: 'Ananya Gupta', type: 'Cash Purchase', amount: 520, date: '28 Dec 2026', time: '1:10 PM', status: 'Paid' },
   { id: 'TX-1048', customer: 'Rahul Kumar', type: 'Credit Purchase', amount: 1500, date: '30 Dec 2026', time: '10:42 AM', status: 'Outstanding' },
   { id: 'TX-1047', customer: 'Priya Singh', type: 'Repayment', amount: 2000, date: '30 Dec 2026', time: '10:18 AM', status: 'Collected' },
   { id: 'TX-1046', customer: 'Amit Sharma', type: 'Cash Purchase', amount: 850, date: '30 Dec 2026', time: '9:55 AM', status: 'Paid' },
   { id: 'TX-1045', customer: 'Mohammed Imran', type: 'Credit Purchase', amount: 600, date: '29 Dec 2026', time: '6:20 PM', status: 'Outstanding' },
   { id: 'TX-1044', customer: 'Sunita Devi', type: 'Repayment', amount: 300, date: '29 Dec 2026', time: '5:12 PM', status: 'Collected' },
 ]
+
+function loadSeededData(storageKey, seed) {
+  try {
+    const stored = JSON.parse(localStorage.getItem(storageKey))
+    if (!Array.isArray(stored)) return seed
+    const storedIds = new Set(stored.map(item => item?.id))
+    return [...stored, ...seed.filter(item => !storedIds.has(item.id))]
+  } catch {
+    return seed
+  }
+}
 
 function downloadFile(filename, contents, type) {
   const file = new Blob([contents], { type })
@@ -48,14 +63,10 @@ const Icon = ({ name, size = 18 }) => {
 
 function App() {
   const [active, setActive] = useState('Dashboard')
-  const [customers, setCustomers] = useState(() => {
-    try { return JSON.parse(localStorage.getItem('udhaarCustomers')) || customersSeed } catch { return customersSeed }
-  })
-  const [transactions, setTransactions] = useState(() => {
-    try { return JSON.parse(localStorage.getItem('udhaarTransactions')) || transactionSeed } catch { return transactionSeed }
-  })
+  const [customers, setCustomers] = useState(() => loadSeededData('udhaarCustomers', customersSeed))
+  const [transactions, setTransactions] = useState(() => loadSeededData('udhaarTransactions', transactionSeed))
   const [search, setSearch] = useState('')
-  const [selectedId, setSelectedId] = useState(customers[0]?.id || '')
+  const [selectedId, setSelectedId] = useState(customers.find(customer => customer.id === 'CUS-1006')?.id || customers[0]?.id || '')
   const [policy, setPolicy] = useState(() => {
     try {
       return { limit: 5000, overdue: 'Review', lowData: 'Insufficient data', ...JSON.parse(localStorage.getItem('udhaarPolicy') || '{}') }
@@ -492,7 +503,7 @@ function Advisor({ customers, transactions, policy, selectedId, setSelectedId })
               <input value={question} onChange={event => setQuestion(event.target.value)} placeholder="Ask about this customer’s credit..." aria-label="Ask the credit advisor"/>
               <button className="primary-button" type="submit" disabled={loading || !question.trim()}>{loading && question.trim() ? 'Thinking…' : 'Ask'}</button>
             </form>
-            {error && <p className="advisor-error" role="alert">{error}. Check the server configuration and try again.</p>}
+            {error && <p className="advisor-error" role="alert">{error}</p>}
             {messages.length > 0 && <div className="advisor-chat-history" aria-live="polite">{messages.map((message, index) => <div className={`advisor-answer ${message.role === 'user' ? 'user-message' : ''}`} key={`${index}-${message.role}`}><strong>{message.role === 'user' ? 'You' : 'Advisor response'}</strong><p>{message.text}</p>{message.role === 'assistant' && <small>AI recommendation only; review the customer record and apply your shop policy before deciding.</small>}</div>)}</div>}
           </div>
         </div>

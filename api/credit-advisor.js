@@ -69,7 +69,8 @@ export default async function handler(req, res) {
 
   try {
     const model = process.env.GEMINI_MODEL || 'gemini-helium'
-    const googleResponse = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(process.env.GEMINI_API_KEY)}`, {
+    const requestUrl = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(process.env.GEMINI_API_KEY)}`
+    const requestOptions = {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -83,7 +84,12 @@ export default async function handler(req, res) {
           thinkingConfig: { thinkingLevel: 'minimal' },
         },
       }),
-    })
+    }
+    let googleResponse = await fetch(requestUrl, requestOptions)
+    if (googleResponse.status === 503) {
+      await new Promise(resolve => setTimeout(resolve, 800))
+      googleResponse = await fetch(requestUrl, requestOptions)
+    }
     const data = await googleResponse.json()
     if (!googleResponse.ok) {
       console.error('Gemini request failed:', googleResponse.status)
@@ -92,6 +98,12 @@ export default async function handler(req, res) {
       }
       if (googleResponse.status === 404) {
         return res.status(502).json({ error: 'The configured Gemini model is unavailable. Set GEMINI_MODEL to a supported model ID.' })
+      }
+      if (googleResponse.status === 429) {
+        return res.status(503).json({ error: 'Gemini rate limit or quota reached. Wait a little or check the API quota and billing.' })
+      }
+      if (googleResponse.status === 503) {
+        return res.status(503).json({ error: 'Gemini is temporarily busy. Wait a moment, then retry the assessment.' })
       }
       return res.status(502).json({ error: 'Gemini could not complete the assessment. Try again later.' })
     }
