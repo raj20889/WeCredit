@@ -78,6 +78,7 @@
 }
 
 .primary-button:disabled { opacity:.62; cursor:wait; }
+.risk-badge.review { background:#fbefda; color:#9b6817; }
 .form-hint { color:var(--muted); font-size:10px; margin: -4px 0 14px; }
 .advisor-chat { padding:0 16px 16px; }
 .advisor-chat form { display:flex; gap:8px; }

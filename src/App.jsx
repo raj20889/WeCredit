@@ -400,11 +400,13 @@ function Advisor({ customers, transactions, policy, selectedId, setSelectedId })
   const limit = customer.monthlyPurchase * (score >= 80 ? 1.5 : score >= 60 ? 1 : score >= 40 ? 0.5 : 0.25)
   const suggestedLimit = Math.min(Math.round(limit), customer.creditLimit)
   const hasLimitedHistory = customer.visits < 3 || customer.totalPurchases === 0
-  const policyRejects = policy.overdue === 'Reject' && (customer.late > 0 || customer.missed > 0)
-  const additional = hasLimitedHistory || policyRejects
+  const hasPaymentIssues = customer.late > 0 || customer.missed > 0
+  const policyRejects = policy.overdue === 'Reject' && hasPaymentIssues
+  const policyReview = policy.overdue === 'Review' && hasPaymentIssues
+  const additional = hasLimitedHistory || policyRejects || policyReview
     ? 0
     : Math.max(0, Math.min(suggestedLimit - customer.outstanding, Number(policy.limit) || 0))
-  const risk = score >= 80 ? 'Low' : score >= 60 ? 'Moderate' : 'High'
+  const risk = policyReview ? 'Review' : score >= 80 ? 'Low' : score >= 60 ? 'Moderate' : 'High'
   const within = requested <= additional
   const customerTransactions = transactions
     .filter(tx => tx.customerId === customer.id || tx.customer === customer.name)
@@ -480,7 +482,7 @@ function Advisor({ customers, transactions, policy, selectedId, setSelectedId })
         <div className="recommendation-card">
           <div className="recommendation-head"><div className="spark-box"><Icon name="spark" size={22}/></div><div><span>Gemini Credit Assessment</span><h2>{assessed ? 'Assessment complete' : 'Ready to assess'}</h2></div><span className={`risk-badge ${risk.toLowerCase()}`}>{risk} risk</span></div>
           <div className="recommendation-body">
-            <div className="credit-result"><p>Suggested additional credit</p><h2>₹{additional.toLocaleString('en-IN')}</h2><span>Based on purchase and repayment behaviour</span></div>
+            <div className="credit-result"><p>Suggested additional credit</p><h2>₹{additional.toLocaleString('en-IN')}</h2><span>{hasLimitedHistory ? 'Limited history: manual review required' : policyRejects ? 'Shop policy rejects credit with late/missed payments' : policyReview ? 'Shop policy requires manual review for late/missed payments' : 'Based on purchase and repayment behaviour'}</span></div>
             <div className="request-box"><label>Enter requested amount<div className="amount-input"><span>₹</span><input type="number" value={requested} onChange={e => setRequested(Number(e.target.value))}/></div></label><span className={`request-status ${within ? 'within' : 'review'}`}><Icon name={within ? 'check' : 'clock'} size={15}/>{within ? 'Within suggested limit' : 'Above suggested limit'}</span></div>
           </div>
           <button className="primary-button assess-button" onClick={() => requestAssessment()} disabled={loading}><Icon name="spark" size={17}/>{loading ? 'Assessing…' : 'Generate AI assessment'}</button>
@@ -488,7 +490,7 @@ function Advisor({ customers, transactions, policy, selectedId, setSelectedId })
             <p className="privacy-note">The selected customer’s name, phone and address are excluded. Financial summary and transaction history are sent to Gemini for this assessment. Use as decision support only.</p>
             <form onSubmit={submitQuestion}>
               <input value={question} onChange={event => setQuestion(event.target.value)} placeholder="Ask about this customer’s credit..." aria-label="Ask the credit advisor"/>
-              <button className="primary-button" type="submit" disabled={loading || !question.trim()}>{loading ? 'Thinking…' : 'Ask'}</button>
+              <button className="primary-button" type="submit" disabled={loading || !question.trim()}>{loading && question.trim() ? 'Thinking…' : 'Ask'}</button>
             </form>
             {error && <p className="advisor-error" role="alert">{error}. Check the server configuration and try again.</p>}
             {messages.length > 0 && <div className="advisor-chat-history" aria-live="polite">{messages.map((message, index) => <div className={`advisor-answer ${message.role === 'user' ? 'user-message' : ''}`} key={`${index}-${message.role}`}><strong>{message.role === 'user' ? 'You' : 'Advisor response'}</strong><p>{message.text}</p>{message.role === 'assistant' && <small>AI recommendation only; review the customer record and apply your shop policy before deciding.</small>}</div>)}</div>}
