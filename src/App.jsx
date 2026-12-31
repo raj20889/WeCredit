@@ -3,26 +3,67 @@ import { assessCredit } from './creditAssessment.js'
 import './App.css'
 
 const customersSeed = [
-  { id: 'CUS-1001', name: 'Rahul Kumar', phone: '9876543210', address: 'Patna, Bihar', since: 'Aug 2026', visits: 45, avgPurchase: 350, monthlyPurchase: 5000, totalPurchases: 12500, repayments: 7000, outstanding: 1000, onTime: 8, late: 2, missed: 1, creditLimit: 5000, status: 'Regular', lastVisit: 'Today' },
-  { id: 'CUS-1002', name: 'Priya Singh', phone: '9123456780', address: 'Kankarbagh, Patna', since: 'Sep 2026', visits: 28, avgPurchase: 420, monthlyPurchase: 6200, totalPurchases: 9800, repayments: 9200, outstanding: 600, onTime: 12, late: 1, missed: 0, creditLimit: 6000, status: 'Regular', lastVisit: 'Yesterday' },
-  { id: 'CUS-1003', name: 'Mohammed Imran', phone: '9988776655', address: 'Boring Road, Patna', since: 'Oct 2026', visits: 12, avgPurchase: 280, monthlyPurchase: 2600, totalPurchases: 3360, repayments: 2200, outstanding: 1160, onTime: 3, late: 4, missed: 2, creditLimit: 3000, status: 'Watchlist', lastVisit: '4 days ago' },
-  { id: 'CUS-1004', name: 'Sunita Devi', phone: '9876012345', address: 'Fraser Road, Patna', since: 'Nov 2026', visits: 8, avgPurchase: 180, monthlyPurchase: 1200, totalPurchases: 1440, repayments: 900, outstanding: 540, onTime: 2, late: 1, missed: 1, creditLimit: 1500, status: 'New', lastVisit: '1 week ago' },
-  { id: 'CUS-1005', name: 'Amit Sharma', phone: '9898989898', address: 'Rajendra Nagar, Patna', since: 'Jul 2026', visits: 52, avgPurchase: 520, monthlyPurchase: 7800, totalPurchases: 15800, repayments: 15000, outstanding: 800, onTime: 14, late: 1, missed: 0, creditLimit: 7000, status: 'Regular', lastVisit: 'Today' },
-  { id: 'CUS-1006', name: 'Ananya Gupta', phone: '9123400006', address: 'Patna, Bihar', since: 'Mar 2026', visits: 42, avgPurchase: 520, monthlyPurchase: 6200, totalPurchases: 37200, repayments: 35500, outstanding: 1700, onTime: 24, late: 0, missed: 0, creditLimit: 10000, status: 'Regular', lastVisit: 'Today' },
+  { id: 'CUS-1001', name: 'Ananya Gupta', phone: '9123400006', address: 'Patna, Bihar', since: 'Mar 2026', visits: 68, avgPurchase: 780, monthlyPurchase: 8600, totalPurchases: 42600, repayments: 40800, outstanding: 1800, onTime: 0, late: 0, missed: 0, creditLimit: 12000, status: 'Regular', lastVisit: 'Today' },
+  { id: 'CUS-1002', name: 'Amit Sharma', phone: '9898989898', address: 'Rajendra Nagar, Patna', since: 'Apr 2026', visits: 56, avgPurchase: 690, monthlyPurchase: 7400, totalPurchases: 35400, repayments: 33100, outstanding: 2300, onTime: 0, late: 0, missed: 0, creditLimit: 10000, status: 'Regular', lastVisit: 'Today' },
+  { id: 'CUS-1003', name: 'Priya Singh', phone: '9123456780', address: 'Kankarbagh, Patna', since: 'May 2026', visits: 49, avgPurchase: 620, monthlyPurchase: 6800, totalPurchases: 31800, repayments: 29500, outstanding: 2300, onTime: 0, late: 0, missed: 0, creditLimit: 9000, status: 'Regular', lastVisit: 'Yesterday' },
+  { id: 'CUS-1004', name: 'Rahul Kumar', phone: '9876543210', address: 'Boring Road, Patna', since: 'Jun 2026', visits: 44, avgPurchase: 540, monthlyPurchase: 5900, totalPurchases: 25200, repayments: 22500, outstanding: 2700, onTime: 0, late: 0, missed: 0, creditLimit: 8000, status: 'Regular', lastVisit: 'Yesterday' },
+  { id: 'CUS-1005', name: 'Neha Verma', phone: '9877012345', address: 'Fraser Road, Patna', since: 'Jul 2026', visits: 37, avgPurchase: 480, monthlyPurchase: 5100, totalPurchases: 19800, repayments: 17400, outstanding: 2400, onTime: 0, late: 0, missed: 0, creditLimit: 7000, status: 'Regular', lastVisit: '2 days ago' },
+  { id: 'CUS-1006', name: 'Mohammed Imran', phone: '9988776655', address: 'Phulwari Sharif, Patna', since: 'Aug 2026', visits: 32, avgPurchase: 420, monthlyPurchase: 4400, totalPurchases: 15200, repayments: 12300, outstanding: 2900, onTime: 0, late: 0, missed: 0, creditLimit: 6500, status: 'Watchlist', lastVisit: '3 days ago' },
 ]
 
 const transactionSeed = [
-  { id: 'TX-1051', customer: 'Ananya Gupta', type: 'Credit Purchase', amount: 1200, date: '30 Dec 2026', time: '11:15 AM', status: 'Outstanding' },
-  { id: 'TX-1050', customer: 'Ananya Gupta', type: 'Repayment', amount: 1500, date: '29 Dec 2026', time: '4:30 PM', status: 'Collected' },
-  { id: 'TX-1049', customer: 'Ananya Gupta', type: 'Cash Purchase', amount: 520, date: '28 Dec 2026', time: '1:10 PM', status: 'Paid' },
-  { id: 'TX-1048', customer: 'Rahul Kumar', type: 'Credit Purchase', amount: 1500, date: '30 Dec 2026', time: '10:42 AM', status: 'Outstanding' },
-  { id: 'TX-1047', customer: 'Priya Singh', type: 'Repayment', amount: 2000, date: '30 Dec 2026', time: '10:18 AM', status: 'Collected' },
-  { id: 'TX-1046', customer: 'Amit Sharma', type: 'Cash Purchase', amount: 850, date: '30 Dec 2026', time: '9:55 AM', status: 'Paid' },
-  { id: 'TX-1045', customer: 'Mohammed Imran', type: 'Credit Purchase', amount: 600, date: '29 Dec 2026', time: '6:20 PM', status: 'Outstanding' },
-  { id: 'TX-1044', customer: 'Sunita Devi', type: 'Repayment', amount: 300, date: '29 Dec 2026', time: '5:12 PM', status: 'Collected' },
+  { id: 'TX-2001', customerId: 'CUS-1001', customer: 'Ananya Gupta', type: 'Credit Purchase', amount: 2400, date: '30 Dec 2026', time: '11:15 AM', status: 'Outstanding' },
+  { id: 'TX-2002', customerId: 'CUS-1001', customer: 'Ananya Gupta', type: 'Repayment', amount: 2200, date: '28 Dec 2026', time: '4:30 PM', status: 'Collected', commitmentDate: '2026-12-28' },
+  { id: 'TX-2003', customerId: 'CUS-1001', customer: 'Ananya Gupta', type: 'Credit Purchase', amount: 1800, date: '22 Nov 2026', time: '1:10 PM', status: 'Paid', commitmentDate: '2026-12-15' },
+  { id: 'TX-2004', customerId: 'CUS-1001', customer: 'Ananya Gupta', type: 'Repayment', amount: 2000, date: '15 Nov 2026', time: '5:12 PM', status: 'Collected', commitmentDate: '2026-11-15' },
+  { id: 'TX-2005', customerId: 'CUS-1001', customer: 'Ananya Gupta', type: 'Cash Purchase', amount: 950, date: '12 Oct 2026', time: '10:18 AM', status: 'Paid' },
+  { id: 'TX-2006', customerId: 'CUS-1001', customer: 'Ananya Gupta', type: 'Repayment', amount: 2100, date: '8 Oct 2026', time: '9:55 AM', status: 'Collected', commitmentDate: '2026-10-08' },
+  { id: 'TX-2007', customerId: 'CUS-1001', customer: 'Ananya Gupta', type: 'Credit Purchase', amount: 2200, date: '20 Sep 2026', time: '6:20 PM', status: 'Paid' },
+  { id: 'TX-2008', customerId: 'CUS-1001', customer: 'Ananya Gupta', type: 'Repayment', amount: 1900, date: '12 Sep 2026', time: '5:12 PM', status: 'Collected', commitmentDate: '2026-09-12' },
+
+  { id: 'TX-2101', customerId: 'CUS-1002', customer: 'Amit Sharma', type: 'Credit Purchase', amount: 2100, date: '30 Dec 2026', time: '10:42 AM', status: 'Outstanding' },
+  { id: 'TX-2102', customerId: 'CUS-1002', customer: 'Amit Sharma', type: 'Repayment', amount: 1800, date: '27 Dec 2026', time: '4:10 PM', status: 'Collected', commitmentDate: '2026-12-27' },
+  { id: 'TX-2103', customerId: 'CUS-1002', customer: 'Amit Sharma', type: 'Credit Purchase', amount: 1600, date: '24 Nov 2026', time: '1:45 PM', status: 'Paid' },
+  { id: 'TX-2104', customerId: 'CUS-1002', customer: 'Amit Sharma', type: 'Repayment', amount: 1700, date: '16 Nov 2026', time: '5:25 PM', status: 'Collected', commitmentDate: '2026-11-16' },
+  { id: 'TX-2105', customerId: 'CUS-1002', customer: 'Amit Sharma', type: 'Cash Purchase', amount: 850, date: '18 Oct 2026', time: '11:20 AM', status: 'Paid' },
+  { id: 'TX-2106', customerId: 'CUS-1002', customer: 'Amit Sharma', type: 'Repayment', amount: 1600, date: '9 Oct 2026', time: '3:18 PM', status: 'Collected', commitmentDate: '2026-10-09' },
+  { id: 'TX-2107', customerId: 'CUS-1002', customer: 'Amit Sharma', type: 'Credit Purchase', amount: 1500, date: '21 Sep 2026', time: '10:08 AM', status: 'Paid' },
+
+  { id: 'TX-2201', customerId: 'CUS-1003', customer: 'Priya Singh', type: 'Credit Purchase', amount: 1800, date: '29 Dec 2026', time: '10:18 AM', status: 'Outstanding' },
+  { id: 'TX-2202', customerId: 'CUS-1003', customer: 'Priya Singh', type: 'Repayment', amount: 1600, date: '26 Dec 2026', time: '4:35 PM', status: 'Collected', commitmentDate: '2026-12-26' },
+  { id: 'TX-2203', customerId: 'CUS-1003', customer: 'Priya Singh', type: 'Credit Purchase', amount: 1400, date: '20 Nov 2026', time: '12:30 PM', status: 'Paid' },
+  { id: 'TX-2204', customerId: 'CUS-1003', customer: 'Priya Singh', type: 'Repayment', amount: 1500, date: '14 Nov 2026', time: '6:10 PM', status: 'Collected', commitmentDate: '2026-11-14' },
+  { id: 'TX-2205', customerId: 'CUS-1003', customer: 'Priya Singh', type: 'Cash Purchase', amount: 780, date: '16 Oct 2026', time: '10:44 AM', status: 'Paid' },
+  { id: 'TX-2206', customerId: 'CUS-1003', customer: 'Priya Singh', type: 'Repayment', amount: 1400, date: '10 Oct 2026', time: '3:05 PM', status: 'Collected', commitmentDate: '2026-10-10' },
+  { id: 'TX-2207', customerId: 'CUS-1003', customer: 'Priya Singh', type: 'Credit Purchase', amount: 1300, date: '18 Sep 2026', time: '9:50 AM', status: 'Paid' },
+
+  { id: 'TX-2301', customerId: 'CUS-1004', customer: 'Rahul Kumar', type: 'Credit Purchase', amount: 1700, date: '30 Dec 2026', time: '9:55 AM', status: 'Outstanding' },
+  { id: 'TX-2302', customerId: 'CUS-1004', customer: 'Rahul Kumar', type: 'Repayment', amount: 1500, date: '28 Dec 2026', time: '5:10 PM', status: 'Collected', commitmentDate: '2026-12-28' },
+  { id: 'TX-2303', customerId: 'CUS-1004', customer: 'Rahul Kumar', type: 'Credit Purchase', amount: 1300, date: '23 Nov 2026', time: '11:32 AM', status: 'Paid' },
+  { id: 'TX-2304', customerId: 'CUS-1004', customer: 'Rahul Kumar', type: 'Repayment', amount: 1400, date: '17 Nov 2026', time: '4:45 PM', status: 'Collected', commitmentDate: '2026-11-17' },
+  { id: 'TX-2305', customerId: 'CUS-1004', customer: 'Rahul Kumar', type: 'Cash Purchase', amount: 700, date: '14 Oct 2026', time: '10:20 AM', status: 'Paid' },
+  { id: 'TX-2306', customerId: 'CUS-1004', customer: 'Rahul Kumar', type: 'Repayment', amount: 1200, date: '11 Oct 2026', time: '2:30 PM', status: 'Collected', commitmentDate: '2026-10-11' },
+  { id: 'TX-2307', customerId: 'CUS-1004', customer: 'Rahul Kumar', type: 'Credit Purchase', amount: 1200, date: '19 Sep 2026', time: '9:40 AM', status: 'Paid' },
+
+  { id: 'TX-2401', customerId: 'CUS-1005', customer: 'Neha Verma', type: 'Credit Purchase', amount: 1500, date: '29 Dec 2026', time: '12:20 PM', status: 'Outstanding' },
+  { id: 'TX-2402', customerId: 'CUS-1005', customer: 'Neha Verma', type: 'Repayment', amount: 1300, date: '24 Dec 2026', time: '4:15 PM', status: 'Collected', commitmentDate: '2026-12-24' },
+  { id: 'TX-2403', customerId: 'CUS-1005', customer: 'Neha Verma', type: 'Credit Purchase', amount: 1200, date: '21 Nov 2026', time: '10:30 AM', status: 'Paid' },
+  { id: 'TX-2404', customerId: 'CUS-1005', customer: 'Neha Verma', type: 'Repayment', amount: 1100, date: '15 Nov 2026', time: '5:40 PM', status: 'Collected', commitmentDate: '2026-11-15' },
+  { id: 'TX-2405', customerId: 'CUS-1005', customer: 'Neha Verma', type: 'Cash Purchase', amount: 650, date: '12 Oct 2026', time: '11:10 AM', status: 'Paid' },
+  { id: 'TX-2406', customerId: 'CUS-1005', customer: 'Neha Verma', type: 'Credit Purchase', amount: 1100, date: '17 Sep 2026', time: '9:25 AM', status: 'Paid' },
+
+  { id: 'TX-2501', customerId: 'CUS-1006', customer: 'Mohammed Imran', type: 'Credit Purchase', amount: 1400, date: '30 Dec 2026', time: '6:20 PM', status: 'Outstanding' },
+  { id: 'TX-2502', customerId: 'CUS-1006', customer: 'Mohammed Imran', type: 'Repayment', amount: 1000, date: '27 Dec 2026', time: '5:12 PM', status: 'Collected', commitmentDate: '2026-12-29' },
+  { id: 'TX-2503', customerId: 'CUS-1006', customer: 'Mohammed Imran', type: 'Credit Purchase', amount: 1100, date: '22 Nov 2026', time: '1:10 PM', status: 'Paid' },
+  { id: 'TX-2504', customerId: 'CUS-1006', customer: 'Mohammed Imran', type: 'Repayment', amount: 900, date: '18 Nov 2026', time: '4:30 PM', status: 'Collected', commitmentDate: '2026-11-20' },
+  { id: 'TX-2505', customerId: 'CUS-1006', customer: 'Mohammed Imran', type: 'Cash Purchase', amount: 600, date: '15 Oct 2026', time: '10:18 AM', status: 'Paid' },
+  { id: 'TX-2506', customerId: 'CUS-1006', customer: 'Mohammed Imran', type: 'Credit Purchase', amount: 1000, date: '16 Sep 2026', time: '9:55 AM', status: 'Paid' },
 ]
 
 const onboardingStatusKey = 'udhaarsaathiOnboardingStatus'
+const seedVersionKey = 'udhaarsaathiSeedVersion'
+const seedVersion = 'good-customers-v1'
+
 const productTourSteps = [
   {
     target: 'dashboard-overview',
@@ -62,10 +103,11 @@ function shouldShowWelcome() {
 
 function loadSeededData(storageKey, seed) {
   try {
+    const storedVersion = localStorage.getItem(seedVersionKey)
+    if (storedVersion !== seedVersion) return seed
     const stored = JSON.parse(localStorage.getItem(storageKey))
     if (!Array.isArray(stored)) return seed
-    const storedIds = new Set(stored.map(item => item?.id))
-    return [...stored, ...seed.filter(item => !storedIds.has(item.id))]
+    return stored
   } catch {
     return seed
   }
@@ -105,7 +147,7 @@ function App() {
   const [customers, setCustomers] = useState(() => loadSeededData('udhaarCustomers', customersSeed))
   const [transactions, setTransactions] = useState(() => loadSeededData('udhaarTransactions', transactionSeed))
   const [search, setSearch] = useState('')
-  const [selectedId, setSelectedId] = useState(customers.find(customer => customer.id === 'CUS-1006')?.id || customers[0]?.id || '')
+  const [selectedId, setSelectedId] = useState(customers.find(customer => customer.id === 'CUS-1001')?.id || customers[0]?.id || '')
   const [policy, setPolicy] = useState(() => {
     try {
       return { limit: 5000, overdue: 'Review', lowData: 'Insufficient data', ...JSON.parse(localStorage.getItem('udhaarPolicy') || '{}') }
@@ -124,6 +166,13 @@ function App() {
     ['Dashboard', 'grid'], ['Customers', 'users'], ['Transactions', 'swap'],
     ['Credit Assessment', 'spark'], ['Reports', 'report'], ['Settings', 'settings'],
   ]
+
+  useEffect(() => {
+    if (localStorage.getItem(seedVersionKey) === seedVersion) return
+    localStorage.setItem('udhaarCustomers', JSON.stringify(customersSeed))
+    localStorage.setItem('udhaarTransactions', JSON.stringify(transactionSeed))
+    localStorage.setItem(seedVersionKey, seedVersion)
+  }, [])
 
   useEffect(() => {
     if (tourStep === null) return undefined
@@ -296,9 +345,10 @@ function App() {
   }
 
   const resetDemoData = () => {
-    if (!window.confirm('Reset customer and transaction data to the original demo records?')) return
-    localStorage.removeItem('udhaarCustomers')
-    localStorage.removeItem('udhaarTransactions')
+    if (!window.confirm('Remove the current customer and transaction data, then restore the improved demo records?')) return
+    localStorage.setItem('udhaarCustomers', JSON.stringify(customersSeed))
+    localStorage.setItem('udhaarTransactions', JSON.stringify(transactionSeed))
+    localStorage.setItem(seedVersionKey, seedVersion)
     localStorage.removeItem('udhaarPolicy')
     setCustomers(customersSeed)
     setTransactions(transactionSeed)
